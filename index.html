@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA ECOSYSTEM</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+  --bg:#08111f;
+  --panel:#111e30;
+  --panel2:#17263a;
+  --text:#f4f7fb;
+  --muted:#9aabc0;
+  --blue:#2587ff;
+  --border:#26364b;
+  --green:#23c78a;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+body.light {
+  --bg:#eef3f9;
+  --panel:#fff;
+  --panel2:#e8eff8;
+  --text:#142238;
+  --muted:#607087;
+  --border:#d4deea;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 5%;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:1000;
+}
+
+.logo {
+  font-size:25px;
+  font-weight:900;
+  color:var(--blue);
+}
+
+.logo span {
+  color:var(--text);
+}
+
+.header-actions {
+  display:flex;
+  gap:8px;
+}
+
+button,select,input,textarea {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+  border:0;
+  border-radius:10px;
+  padding:11px 15px;
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+}
+
+button:hover {
+  filter:brightness(1.12);
+}
+
+button.secondary {
+  background:var(--panel2);
+  color:var(--text);
+}
+
+button.danger {
+  background:#d94b55;
+}
+
+button.green {
+  background:var(--green);
+  color:#061b17;
+}
+
+/* MMarket жана MBank */
+
+.eco-tabs {
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  gap:20px;
+  padding:14px 5%;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+}
+
+.eco-tab {
+  flex:1;
+  display:block;
+  text-align:center;
+  text-decoration:none;
+  color:var(--muted);
+  font-size:18px;
+  font-weight:800;
+  padding:12px 5px 13px;
+  border-bottom:3px solid transparent;
+  transition:0.2s;
+}
+
+.eco-tab.active {
+  color:var(--text);
+  border-bottom-color:#159b61;
+}
+
+.eco-tab:hover {
+  color:#159b61;
+}
+
+nav {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:12px 5%;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+}
+
+nav button {
+  font-size:13px;
+  padding:10px 13px;
+}
+
+main {
+  max-width:1200px;
+  margin:auto;
+  padding:25px 5%;
+}
+
+.page {
+  display:none;
+}
+
+.page.active {
+  display:block;
+}
+
+h1 {
+  font-size:34px;
+  margin-bottom:12px;
+}
+
+h2 {
+  font-size:23px;
+  margin-bottom:15px;
+}
+
+h3 {
+  margin-bottom:10px;
+}
+
+p {
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.hero {
+  background:linear-gradient(130deg,#102b52,#0757a8);
+  padding:35px;
+  border-radius:20px;
+  margin-bottom:22px;
+}
+
+.hero p {
+  color:#d4e7ff;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+  margin:18px 0;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:20px;
+}
+
+.card p {
+  font-size:14px;
+  margin:7px 0;
+}
+
+.service-icon {
+  font-size:30px;
+  margin-bottom:12px;
+}
+
+input,select,textarea {
+  width:100%;
+  padding:13px;
+  margin:7px 0 13px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--panel2);
+  color:var(--text);
+  outline:none;
+}
+
+label {
+  font-size:13px;
+  color:var(--muted);
+}
+
+.row {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.row > * {
+  flex:1;
+}
+
+#map {
+  height:390px;
+  border-radius:15px;
+  margin:15px 0;
+  z-index:1;
+}
+
+.car {
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:13px;
+  cursor:pointer;
+  background:var(--panel2);
+}
+
+.car.selected {
+  border:2px solid var(--blue);
+}
+
+.car strong {
+  display:block;
+  margin-bottom:6px;
+}
+
+.price {
+  font-size:25px;
+  font-weight:900;
+  color:var(--green);
+}
+
+.stat {
+  font-size:27px;
+  font-weight:900;
+  color:var(--blue);
+}
+
+.small {
+  font-size:12px;
+  color:var(--muted);
+}
+
+.list-item {
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+}
+
+footer {
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  border-top:1px solid var(--border);
+  margin-top:35px;
+}
+
+.hidden {
+  display:none!important;
+}
+
+@media(max-width:600px) {
+  header {
+    padding:13px 4%;
+  }
+
+  main {
+    padding:18px 4%;
+  }
+
+  h1 {
+    font-size:27px;
+  }
+
+  .hero {
+    padding:23px;
+  }
+
+  #map {
+    height:310px;
+  }
+
+  nav {
+    padding:10px 3%;
+  }
+
+  .eco-tabs {
+    padding:10px 5%;
+    gap:12px;
+  }
+
+  .eco-tab {
+    font-size:17px;
+  }
+}
+.eco-tabs {
+  display: flex;
+  width: 100%;
+  background: #101d2d;
+  padding: 12px 4%;
+  gap: 15px;
+}
+
+.eco-tab {
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+  color: #aab8ca;
+  font-size: 18px;
+  font-weight: 800;
+  padding: 12px;
+  border-bottom: 3px solid transparent;
+  transition: 0.3s;
+}
+
+.eco-tab.active {
+  color: white;
+  border-bottom-color: #159b61;
+}
+
+.eco-tab:hover {
+  color: #159b61;
+}
+
+@media(max-width:600px) {
+  .eco-tab {
+    font-size: 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">NOVA <span>GO</span></div>
+
+  <div class="header-actions">
+    <button class="secondary" onclick="toggleTheme()">☀️/🌙</button>
+    <button class="secondary" onclick="changeLanguage()">KG/RU</button>
+  </div>
+</header>
+
+<!-- NOVA ECOSYSTEM TABS -->
+
+<div class="eco-tabs">
+
+ <!-- NOVA ECOSYSTEM NAVIGATION -->
+<div class="eco-tabs">
+
+
+<section class="settings-section" id="settings">
+  <div class="settings-container">
+
+    <div class="switcher">
+      <a href="https://raimberdievnurel03-ship-it.github.io/car/">
+        🚘 CARZONE
+      </a>
+
+      <a href="https://raimberdievnurel03-ship-it.github.io/nova-go1/">
+        🚕 NOVA GO
+      </a>
+    </div>
+
+  </div>
+</section>
+
+</div>
+</div>
+
+<nav>
+  <button onclick="showPage('home')">🏠 Башкы бет</button>
+  <button onclick="showPage('taxi')">🚕 Такси</button>
+  <button onclick="showPage('delivery')">📦 Жеткирүү</button>
+  <button onclick="showPage('profile')">👤 Профиль</button>
+  <button onclick="showPage('driver')">🚗 Айдоочу</button>
+  <button onclick="showPage('courier')">🛵 Курьер</button>
+  <button onclick="showPage('admin')">⚙️ Админ</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+
+<section id="home" class="page active">
+
+  <div class="hero">
+    <h1>NOVA GO — Сапарың оңой болсун!</h1>
+    <p>Такси, жеткирүү жана акылдуу мобилдүүлүк бир платформада.</p>
+    <br>
+    <button onclick="showPage('taxi')">Такси чакыруу →</button>
+    <button class="secondary" onclick="showPage('delivery')">Жеткирүү →</button>
+  </div>
+
+  <h2>Биздин кызматтар</h2>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="service-icon">🚕</div>
+      <h3>NOVA TAXI</h3>
+      <p>Каалаган жериңе такси чакыр.</p>
+      <button onclick="showPage('taxi')">Тандоо</button>
+    </div>
+
+    <div class="card">
+      <div class="service-icon">📦</div>
+      <h3>NOVA DELIVERY</h3>
+      <p>Буюмдарыңды жеткир.</p>
+      <button onclick="showPage('delivery')">Тандоо</button>
+    </div>
+
+    <div class="card">
+      <div class="service-icon">🛵</div>
+      <h3>NOVA COURIER</h3>
+      <p>Курьердик кызмат.</p>
+      <button onclick="showPage('courier')">Тандоо</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- TAXI -->
+
+<section id="taxi" class="page">
+
+  <h1>🚕 NOVA TAXI</h1>
+  <p>Даректи жаз же картадан чекит танда.</p>
+
+  <div class="card">
+
+    <label>Кайдан барасың?</label>
+    <input id="pickup" placeholder="Баштапкы дарек">
+
+    <label>Каякка барасың?</label>
+    <input id="destination" placeholder="Бара турган дарек">
+
+    <div class="row">
+      <button class="secondary" onclick="getGPS()">📍 Менин жайгашкан жерим</button>
+      <button class="secondary" onclick="swapPlaces()">⇅ Даректерди алмаштыруу</button>
+    </div>
+
+    <p class="small">Картадан тандоо үчүн тиешелүү дарек баскычын бас.</p>
+
+    <div class="row">
+      <button class="secondary" onclick="selecting='pickup';notice('Баштапкы чекитти картадан танда')">📍 Кайдан</button>
+      <button class="secondary" onclick="selecting='destination';notice('Бара турган чекитти картадан танда')">🏁 Каякка</button>
+    </div>
+
+    <div id="map"></div>
+
+    <div class="row">
+      <button onclick="calculateRoute()">Маршрут эсептөө</button>
+      <button class="secondary" onclick="clearRoute()">Тазалоо</button>
+    </div>
+
+    <p id="routeInfo">Маршрут азырынча тандала элек.</p>
+
+  </div>
+
+  <h2>Унаа классын танда</h2>
+
+  <div class="grid">
+
+    <div class="car selected" onclick="chooseCar('Economy',100,1,this)">
+      <strong>🚗 Economy</strong>
+      <p>Жөнөкөй жана ыңгайлуу</p>
+      <b>100 сомдон</b>
+    </div>
+
+    <div class="car" onclick="chooseCar('Comfort',150,1.4,this)">
+      <strong>🚙 Comfort</strong>
+      <p>Көбүрөөк ыңгайлуулук</p>
+      <b>150 сомдон</b>
+    </div>
+
+    <div class="car" onclick="chooseCar('Business',250,2,this)">
+      <strong>🚘 Business</strong>
+      <p>Премиум сапар</p>
+      <b>250 сомдон</b>
+    </div>
+
+    <div class="car" onclick="chooseCar('XL',200,1.8,this)">
+      <strong>🚐 XL</strong>
+      <p>Кең салон</p>
+      <b>200 сомдон</b>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <h3>Сапардын баасы</h3>
+
+    <div class="price" id="fare">100 сом</div>
+    <p id="fareInfo">Маршрутка жараша баа өзгөрөт.</p>
+
+    <label>Промокод</label>
+
+    <div class="row">
+      <input id="promo" placeholder="NOVA10">
+      <button onclick="applyPromo()">Колдонуу</button>
+    </div>
+
+    <p id="promoInfo" class="small">NOVA10 — демо арзандатуу.</p>
+
+    <button class="green" onclick="bookTaxi()">🚕 Такси чакыруу</button>
+  </div>
+
+  <div class="card">
+    <h3>Сапардын абалы</h3>
+    <p id="rideStatus">Азыр активдүү сапар жок.</p>
+    <button class="secondary" onclick="nextRideStatus()">Статусту өзгөртүү (демо)</button>
+    <button class="danger" onclick="cancelRide()">Жокко чыгаруу</button>
+  </div>
+
+</section>
+
+<!-- DELIVERY -->
+
+<section id="delivery" class="page">
+
+  <h1>📦 NOVA DELIVERY</h1>
+
+  <div class="card">
+
+    <label>Жөнөтүүчүнүн аты</label>
+    <input id="sender" placeholder="Атыңыз">
+
+    <label>Телефон</label>
+    <input id="senderPhone" placeholder="+996...">
+
+    <label>Алып кетүү дареги</label>
+    <input id="fromAddress" placeholder="Дарек">
+
+    <label>Жеткирүү дареги</label>
+    <input id="toAddress" placeholder="Дарек">
+
+    <label>Буюм тууралуу маалымат</label>
+    <textarea id="packageInfo" placeholder="Эмне жеткирилет?"></textarea>
+
+    <label>Жеткирүү түрү</label>
+    <select id="deliveryType">
+      <option value="150">Кадимки — 150 сом</option>
+      <option value="250">Тез — 250 сом</option>
+      <option value="350">Чоң буюм — 350 сом</option>
+    </select>
+
+    <button onclick="createDelivery()">Жеткирүүгө заказ берүү</button>
+
+  </div>
+</section>
+
+<!-- PROFILE -->
+
+<section id="profile" class="page">
+
+  <h1>👤 Менин профилим</h1>
+
+  <div class="card">
+
+    <label>Аты-жөнү</label>
+    <input id="userName" placeholder="Атыңыз">
+
+    <label>Телефон номери</label>
+    <input id="userPhone" placeholder="+996...">
+
+    <label>Сүйүктүү дарек</label>
+    <input id="favoriteAddress" placeholder="Үйдүн дареги">
+
+    <button onclick="saveProfile()">Сактоо</button>
+    <p id="profileInfo"></p>
+
+  </div>
+
+  <h2>💳 Капчык (демо)</h2>
+
+  <div class="card">
+    <div class="price" id="wallet">0 сом</div>
+    <p>Бул чыныгы банк эсеби эмес.</p>
+    <button class="secondary" onclick="notice('Чыныгы төлөм системасы сервер жана банк интеграциясын талап кылат.')">Төлөм ыкмалары</button>
+  </div>
+
+  <h2>📋 Заказдардын тарыхы</h2>
+  <div class="card" id="history">Азырынча заказ жок.</div>
+
+</section>
+
+<!-- DRIVER -->
+
+<section id="driver" class="page">
+
+  <h1>🚗 Айдоочу кабинети</h1>
+
+  <div class="card">
+
+    <label>Айдоочунун аты</label>
+    <input id="driverName" placeholder="Аты">
+
+    <label>Унаанын модели</label>
+    <input id="driverCar" placeholder="Toyota Prius">
+
+    <label>Мамлекеттик номери</label>
+    <input id="driverPlate" placeholder="01 123 ABC">
+
+    <label>Рейтинг</label>
+    <input value="⭐ 5.0 (демо)" disabled>
+
+    <button onclick="saveDriver()">Маалыматты сактоо</button>
+
+  </div>
+
+  <h2>Заказдар</h2>
+  <div class="card" id="driverOrders">Заказдар жок.</div>
+
+</section>
+
+<!-- COURIER -->
+
+<section id="courier" class="page">
+
+  <h1>🛵 Курьер кабинети</h1>
+
+  <div class="card">
+
+    <label>Курьердин аты</label>
+    <input id="courierName" placeholder="Аты">
+
+    <label>Байланыш номери</label>
+    <input id="courierPhone" placeholder="+996...">
+
+    <button onclick="saveCourier()">Профилди сактоо</button>
+
+  </div>
+
+  <h2>Жеткирүү заказдары</h2>
+  <div class="card" id="courierOrders">Заказдар жок.</div>
+
+</section>
+
+<!-- ADMIN -->
+
+<section id="admin" class="page">
+
+  <h1>⚙️ Админ-панель</h1>
+  <p>Демо башкаруу панели. Реалдуу маалыматтар серверге туташкан эмес.</p>
+
+  <div class="grid">
+
+    <div class="card">
+      <p>Бардык заказдар</p>
+      <div class="stat" id="statOrders">0</div>
+    </div>
+
+    <div class="card">
+      <p>Такси заказдары</p>
+      <div class="stat" id="statTaxi">0</div>
+    </div>
+
+    <div class="card">
+      <p>Жеткирүү заказдары</p>
+      <div class="stat" id="statDelivery">0</div>
+    </div>
+
+    <div class="card">
+      <p>Болжолдуу сумма</p>
+      <div class="stat" id="statMoney">0</div>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <h3>Бардык заказдар</h3>
+    <div id="adminOrders">Заказдар жок.</div>
+    <button class="secondary" onclick="refreshAll()">Жаңылоо</button>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  <h3 class="logo">NOVA GO</h3>
+  <p>Smart Mobility Platform · Кыргызстан</p>
+  <p>© 2026 NOVA GO. Demo project.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let orders = JSON.parse(localStorage.getItem('novaOrders') || '[]');
+let profile = JSON.parse(localStorage.getItem('novaProfile') || '{}');
+
+let selectedCar = 'Economy';
+let basePrice = 100;
+let multiplier = 1;
+let distance = 0;
+let discount = 0;
+let selecting = 'pickup';
+
+let pickupMarker, destinationMarker, routeLine;
+let map;
+let rideStep = 0;
+
+function saveOrders() {
+  localStorage.setItem('novaOrders', JSON.stringify(orders));
+}
+
+function notice(message) {
+  alert(message);
+}
+
+function showPage(id) {
+
+  document.querySelectorAll('.page').forEach(p =>
+    p.classList.remove('active')
+  );
+
+  $(id).classList.add('active');
+
+  if (id === 'taxi' && map) {
+    setTimeout(() => map.invalidateSize(), 150);
+  }
+
+  if (id === 'profile') renderHistory();
+  if (id === 'admin') renderAdmin();
+  if (id === 'driver') renderDriverOrders();
+  if (id === 'courier') renderCourierOrders();
+
+}
+
+function toggleTheme() {
+
+  document.body.classList.toggle('light');
+
+  localStorage.setItem(
+    'novaTheme',
+    document.body.classList.contains('light') ? 'light' : 'dark'
+  );
+
+}
+
+if (localStorage.getItem('novaTheme') === 'light') {
+  document.body.classList.add('light');
+}
+
+let lang = localStorage.getItem('novaLang') || 'ky';
+
+function changeLanguage() {
+
+  lang = lang === 'ky' ? 'ru' : 'ky';
+
+  localStorage.setItem('novaLang', lang);
+
+  notice(
+    lang === 'ru'
+      ? 'Демо переключатель языка включён.'
+      : 'Демо тил которгуч иштеди.'
+  );
+
+}
+
+// MAP
+
+function initMap() {
+
+  if (typeof L === 'undefined') {
+    $('map').innerHTML =
+      'Картаны жүктөө мүмкүн болгон жок. Интернетти текшериңиз.';
+    return;
+  }
+
+  map = L.map('map').setView([42.8746, 74.5698], 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  map.on('click', async e => {
+
+    const lat = e.latlng.lat;
+    const lon = e.latlng.lng;
+
+    const address = await reverseGeocode(lat, lon);
+
+    setPlace(selecting, lat, lon, address);
+
+  });
+
+}
+
+async function reverseGeocode(lat, lon) {
+
+  try {
+
+    const r = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`
+    );
+
+    const d = await r.json();
+
+    return d.display_name ||
+      `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+
+  } catch {
+
+    return `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+
+  }
+
+}
+
+function setPlace(type, lat, lon, address) {
+
+  if (type === 'pickup') {
+
+    $('pickup').value = address;
+
+    if (pickupMarker) map.removeLayer(pickupMarker);
+
+    pickupMarker = L.marker([lat, lon])
+      .addTo(map)
+      .bindPopup('Баштапкы чекит')
+      .openPopup();
+
+  } else {
+
+    $('destination').value = address;
+
+    if (destinationMarker) map.removeLayer(destinationMarker);
+
+    destinationMarker = L.marker([lat, lon])
+      .addTo(map)
+      .bindPopup('Бара турган жер')
+      .openPopup();
+
+  }
+
+}
+
+function getGPS() {
+
+  if (!navigator.geolocation) {
+    return notice('Бул браузер GPSти колдобойт.');
+  }
+
+  navigator.geolocation.getCurrentPosition(async pos => {
+
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+
+    const address = await reverseGeocode(lat, lon);
+
+    setPlace('pickup', lat, lon, address);
+
+    map.setView([lat, lon], 16);
+
+  }, () => {
+
+    notice('GPSке уруксат бериңиз же даректи картадан тандаңыз.');
+
+  });
+
+}
+
+function swapPlaces() {
+
+  const a = $('pickup').value;
+
+  $('pickup').value = $('destination').value;
+  $('destination').value = a;
+
+  notice('Даректер алмаштырылды. Маршрутту кайра эсептеңиз.');
+
+}
+
+async function geocode(address) {
+
+  const r = await fetch(
+    `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`
+  );
+
+  const d = await r.json();
+
+  if (!d.length) throw new Error('Дарек табылган жок');
+
+  return [Number(d[0].lat), Number(d[0].lon)];
+
+}
+
+async function calculateRoute() {
+
+  const a = $('pickup').value.trim();
+  const b = $('destination').value.trim();
+
+  if (!a || !b) {
+    return notice('Эки даректи тең киргизиңиз.');
+  }
+
+  try {
+
+    $('routeInfo').textContent = 'Маршрут эсептелүүдө...';
+
+    const p1 = await geocode(a);
+    const p2 = await geocode(b);
+
+    const url =
+      `https://router.project-osrm.org/route/v1/driving/${p1[1]},${p1[0]};${p2[1]},${p2[0]}?overview=full&geometries=geojson`;
+
+    const r = await fetch(url);
+    const d = await r.json();
+
+    if (!d.routes || !d.routes.length) {
+      throw new Error('Маршрут табылган жок');
+    }
+
+    const route = d.routes[0];
+
+    distance = route.distance / 1000;
+
+    if (routeLine) map.removeLayer(routeLine);
+
+    routeLine = L.geoJSON(route.geometry, {
+      style: {
+        color:'#2587ff',
+        weight:6
+      }
+    }).addTo(map);
+
+    map.fitBounds(routeLine.getBounds(), {
+      padding:[25,25]
+    });
+
+    setPlace('pickup', p1[0], p1[1], a);
+    setPlace('destination', p2[0], p2[1], b);
+
+    updateFare();
+
+    $('routeInfo').textContent =
+      `📍 Аралык: ${distance.toFixed(1)} км · ⏱ Болжолдуу убакыт: ${Math.round(route.duration / 60)} мүнөт`;
+
+  } catch (e) {
+
+    $('routeInfo').textContent = e.message;
+    notice('Даректерди тактап кайра аракет кылыңыз.');
+
+  }
+
+}
+
+function clearRoute() {
+
+  if (routeLine) map.removeLayer(routeLine);
+  if (pickupMarker) map.removeLayer(pickupMarker);
+  if (destinationMarker) map.removeLayer(destinationMarker);
+
+  pickupMarker = destinationMarker = routeLine = null;
+
+  distance = 0;
+
+  $('pickup').value = '';
+  $('destination').value = '';
+
+  $('routeInfo').textContent = 'Маршрут тазаланды.';
+
+  updateFare();
+
+}
+
+function chooseCar(name, price, mult, el) {
+
+  selectedCar = name;
+  basePrice = price;
+  multiplier = mult;
+
+  document.querySelectorAll('.car').forEach(c =>
+    c.classList.remove('selected')
+  );
+
+  el.classList.add('selected');
+
+  updateFare();
+
+}
+
+function updateFare() {
+
+  let amount = distance > 0
+    ? Math.round((basePrice + distance * 18) * multiplier)
+    : Math.round(basePrice * multiplier);
+
+  amount = Math.max(0, Math.round(amount * (1 - discount)));
+
+  $('fare').textContent = amount + ' сом';
+
+  $('fareInfo').textContent = distance
+    ? `${selectedCar} · ${distance.toFixed(1)} км · демо тариф`
+    : `${selectedCar} · баштапкы демо баа`;
+
+}
+
+function applyPromo() {
+
+  const code = $('promo').value.trim().toUpperCase();
+
+  if (code === 'NOVA10') {
+
+    discount = 0.1;
+    $('promoInfo').textContent = '10% демо арзандатуу колдонулду!';
+
+  } else {
+
+    discount = 0;
+    $('promoInfo').textContent = 'Промокод туура эмес.';
+
+  }
+
+  updateFare();
+
+}
+
+function bookTaxi() {
+
+  if (!$('pickup').value || !$('destination').value) {
+    return notice('Алгач кайдан жана каякка барарыңызды жазыңыз.');
+  }
+
+  const amount = Math.round(
+    (distance > 0
+      ? (basePrice + distance * 18) * multiplier
+      : basePrice * multiplier) * (1 - discount)
+  );
+
+  const order = {
+    id: Date.now(),
+    type: 'Taxi',
+    from: $('pickup').value,
+    to: $('destination').value,
+    car: selectedCar,
+    price: amount,
+    status: 'Заказ кабыл алынды',
+    date: new Date().toLocaleString()
+  };
+
+  orders.unshift(order);
+
+  saveOrders();
+
+  rideStep = 0;
+
+  $('rideStatus').textContent = order.status;
+
+  refreshAll();
+
+  notice('Демо заказ түзүлдү!');
+
+}
+
+function nextRideStatus() {
+
+  const order = orders.find(o =>
+    o.type === 'Taxi' && o.status !== 'Аяктады'
+  );
+
+  if (!order) return notice('Активдүү сапар жок.');
+
+  const statuses = [
+    'Айдоочу табылды',
+    'Айдоочу келе жатат',
+    'Сапар башталды',
+    'Аяктады'
+  ];
+
+  rideStep = Math.min(rideStep + 1, statuses.length);
+
+  order.status = statuses[rideStep - 1] || 'Аяктады';
+
+  $('rideStatus').textContent = order.status;
+
+  saveOrders();
+  refreshAll();
+
+}
+
+function cancelRide() {
+
+  const order = orders.find(o =>
+    o.type === 'Taxi' &&
+    !['Аяктады','Жокко чыгарылды'].includes(o.status)
+  );
+
+  if (!order) return notice('Активдүү заказ жок.');
+
+  order.status = 'Жокко чыгарылды';
+
+  $('rideStatus').textContent = order.status;
+
+  saveOrders();
+  refreshAll();
+
+}
+
+// DELIVERY
+
+function createDelivery() {
+
+  const fields = [
+    'sender',
+    'senderPhone',
+    'fromAddress',
+    'toAddress',
+    'packageInfo'
+  ];
+
+  if (fields.some(id => !$(id).value.trim())) {
+    return notice('Бардык талааларды толтуруңуз.');
+  }
+
+  const order = {
+    id: Date.now(),
+    type: 'Delivery',
+    from: $('fromAddress').value,
+    to: $('toAddress').value,
+    customer: $('sender').value,
+    phone: $('senderPhone').value,
+    details: $('packageInfo').value,
+    price: Number($('deliveryType').value),
+    status: 'Жаңы заказ',
+    date: new Date().toLocaleString()
+  };
+
+  orders.unshift(order);
+
+  saveOrders();
+  refreshAll();
+
+  notice('Жеткирүү заказы түзүлдү!');
+
+  showPage('profile');
+
+}
+
+// PROFILE
+
+function saveProfile() {
+
+  profile = {
+    name: $('userName').value,
+    phone: $('userPhone').value,
+    favorite: $('favoriteAddress').value
+  };
+
+  localStorage.setItem('novaProfile', JSON.stringify(profile));
+
+  $('profileInfo').textContent = 'Маалымат сакталды!';
+
+}
+
+function loadProfile() {
+
+  $('userName').value = profile.name || '';
+  $('userPhone').value = profile.phone || '';
+  $('favoriteAddress').value = profile.favorite || '';
+
+}
+
+function renderHistory() {
+
+  const el = $('history');
+
+  if (!orders.length) {
+    el.textContent = 'Азырынча заказ жок.';
+    return;
+  }
+
+  el.innerHTML = orders.map(o => `
+    <div class="list-item">
+      <b>${o.type} #${o.id}</b>
+      <p>${escapeHTML(o.from || '')} → ${escapeHTML(o.to || '')}</p>
+      <p>${o.price} сом · ${escapeHTML(o.status)}</p>
+      <span class="small">${escapeHTML(o.date)}</span>
+    </div>
+  `).join('');
+
+}
+
+// DRIVER
+
+function saveDriver() {
+
+  const d = {
+    name: $('driverName').value,
+    car: $('driverCar').value,
+    plate: $('driverPlate').value
+  };
+
+  localStorage.setItem('novaDriver', JSON.stringify(d));
+
+  notice('Айдоочунун демо профили сакталды.');
+
+}
+
+function saveCourier() {
+
+  localStorage.setItem('novaCourier', JSON.stringify({
+    name: $('courierName').value,
+    phone: $('courierPhone').value
+  }));
+
+  notice('Курьер профили сакталды.');
+
+}
+
+function renderDriverOrders() {
+
+  const list = orders.filter(o => o.type === 'Taxi');
+
+  $('driverOrders').innerHTML = list.length
+    ? list.map(o => `
+      <div class="list-item">
+        <b>Такси #${o.id}</b>
+        <p>${escapeHTML(o.from)} → ${escapeHTML(o.to)}</p>
+        <p>${o.price} сом · ${escapeHTML(o.status)}</p>
+        <button onclick="acceptOrder(${o.id})">Заказды кабыл алуу</button>
+      </div>
+    `).join('')
+    : 'Такси заказдары жок.';
+
+}
+
+function renderCourierOrders() {
+
+  const list = orders.filter(o => o.type === 'Delivery');
+
+  $('courierOrders').innerHTML = list.length
+    ? list.map(o => `
+      <div class="list-item">
+        <b>Жеткирүү #${o.id}</b>
+        <p>${escapeHTML(o.from)} → ${escapeHTML(o.to)}</p>
+        <p>${o.price} сом · ${escapeHTML(o.status)}</p>
+        <button onclick="acceptOrder(${o.id})">Заказды кабыл алуу</button>
+      </div>
+    `).join('')
+    : 'Жеткирүү заказдары жок.';
+
+}
+
+function acceptOrder(id) {
+
+  const o = orders.find(x => x.id === id);
+
+  if (!o) return;
+
+  o.status = 'Аткаруучу кабыл алды';
+
+  saveOrders();
+  refreshAll();
+
+  notice('Заказдын статусу жаңырды.');
+
+}
+
+// ADMIN
+
+function renderAdmin() {
+
+  $('statOrders').textContent = orders.length;
+
+  $('statTaxi').textContent =
+    orders.filter(o => o.type === 'Taxi').length;
+
+  $('statDelivery').textContent =
+    orders.filter(o => o.type === 'Delivery').length;
+
+  $('statMoney').textContent =
+    orders.reduce((s,o) => s + Number(o.price || 0), 0) + ' сом';
+
+  $('adminOrders').innerHTML = orders.length
+    ? orders.map(o => `
+      <div class="list-item">
+        <b>${o.type} #${o.id}</b>
+        <p>${escapeHTML(o.from || '')} → ${escapeHTML(o.to || '')}</p>
+        <p>${o.price} сом · ${escapeHTML(o.status)}</p>
+        <button class="danger" onclick="deleteOrder(${o.id})">Өчүрүү</button>
+      </div>
+    `).join('')
+    : 'Заказдар жок.';
+
+}
+
+function deleteOrder(id) {
+
+  orders = orders.filter(o => o.id !== id);
+
+  saveOrders();
+  refreshAll();
+
+}
+
+function refreshAll() {
+
+  renderAdmin();
+  renderHistory();
+  renderDriverOrders();
+  renderCourierOrders();
+
+}
+
+// SECURITY
+
+function escapeHTML(value) {
+
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[c]);
+
+}
+
+// START
+
+loadProfile();
+updateFare();
+refreshAll();
+initMap();
+
+</script>
+
+</body>
+</html>
+
+
